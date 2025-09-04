@@ -1,8 +1,4 @@
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.StringJoiner;
+import java.util.*;
 
 public class WordFrequencyGame {
 
@@ -16,7 +12,7 @@ public class WordFrequencyGame {
             return inputStr + " 1";
         } else {
             try {
-                List<Input> countFrequencies = countFrequencies(words);
+                Map<String, Integer> countFrequencies = countFrequencies(words);
                 StringJoiner joiner = composeOutput(countFrequencies);
                 return joiner.toString();
             } catch (Exception e) {
@@ -25,25 +21,29 @@ public class WordFrequencyGame {
         }
     }
 
-    private static StringJoiner composeOutput(List<Input> countFrequencies) {
-        countFrequencies.sort((w1, w2) -> w2.getWordCount() - w1.getWordCount());
+    private static StringJoiner composeOutput(Map<String, Integer> countFrequencies) {
+        countFrequencies = countFrequencies.entrySet()
+                .stream()
+                .sorted((e1, e2) -> e2.getValue().compareTo(e1.getValue()))
+                .collect(LinkedHashMap::new, (m, e) -> m.put(e.getKey(), e.getValue()), Map::putAll);
         StringJoiner joiner = new StringJoiner("\n");
-        for (Input w : countFrequencies) {
-            String s = w.getValue() + " " + w.getWordCount();
+        for (Map.Entry<String, Integer> entry : countFrequencies.entrySet()) {
+            String s = entry.getKey() + " " + entry.getValue();
             joiner.add(s);
         }
         return joiner;
     }
 
-    private List<Input> countFrequencies(String[] words) {
-        Map<String, List<String>> groups = groupSameWords(words);
-
-        List<Input> frequencies = new ArrayList<>();
-        for (Map.Entry<String, List<String>> entry : groups.entrySet()) {
-            Input input = new Input(entry.getKey(), entry.getValue().size());
-            frequencies.add(input);
+    private Map<String, Integer> countFrequencies(String[] words) {
+        Map<String, Integer> groups = new LinkedHashMap<>();
+        for (int i = 0; i < words.length; i++) {
+            if (!groups.containsKey(words[i])) {
+                groups.put(words[i], 1);
+            } else {
+                groups.put(words[i], groups.get(words[i]) + 1);
+            }
         }
-        return frequencies;
+        return groups;
     }
 
     private static Map<String, List<String>> groupSameWords(String[] words) {
