@@ -17,19 +17,22 @@ public class WordFrequencyGame {
         } else {
             try {
                 List<Input> countFrequencies = countFrequencies(words);
-
-                countFrequencies.sort((w1, w2) -> w2.getWordCount() - w1.getWordCount());
-
-                StringJoiner joiner = new StringJoiner("\n");
-                for (Input w : countFrequencies) {
-                    String s = w.getValue() + " " + w.getWordCount();
-                    joiner.add(s);
-                }
+                StringJoiner joiner = composeOutput(countFrequencies);
                 return joiner.toString();
             } catch (Exception e) {
                 return "Calculate Error";
             }
         }
+    }
+
+    private static StringJoiner composeOutput(List<Input> countFrequencies) {
+        countFrequencies.sort((w1, w2) -> w2.getWordCount() - w1.getWordCount());
+        StringJoiner joiner = new StringJoiner("\n");
+        for (Input w : countFrequencies) {
+            String s = w.getValue() + " " + w.getWordCount();
+            joiner.add(s);
+        }
+        return joiner;
     }
 
     private List<Input> countFrequencies(String[] words) {
