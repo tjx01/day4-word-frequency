@@ -10,14 +10,12 @@ public class WordFrequencyGame {
 
     public String getResult(String inputStr) {
 
-        if (inputStr.split(ANY_SPACE).length == 1) {
+        String[] words = inputStr.split(ANY_SPACE);
+
+        if (words.length == 1) {
             return inputStr + " 1";
         } else {
             try {
-
-                //split the input string with 1 to n pieces of spaces
-                String[] words = inputStr.split(ANY_SPACE);
-
                 List<Input> countFrequencies = countFrequencies(words);
 
                 countFrequencies.sort((w1, w2) -> w2.getWordCount() - w1.getWordCount());
